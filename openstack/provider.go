@@ -5,10 +5,10 @@ import (
 	"os"
 	"runtime/debug"
 
-	"github.com/gophercloud/gophercloud/v2"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/logging"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/terraform-provider-openstack/utils/v2/auth"
 	"github.com/terraform-provider-openstack/utils/v2/mutexkv"
 )
@@ -65,6 +65,18 @@ func Provider() *schema.Provider {
 		"default_domain": "The name of the Domain ID to scope to if no other domain is specified. Defaults to `default` (Identity v3).",
 
 		"system_scope": "If set to `true`, system scoped authorization will be enabled. Defaults to `false` (Identity v3).",
+
+		"auth_type": "The authentication plugin to use when `cloud` is not set, for example `v3websso`,\n" +
+			"`v3oidcclientcredentials` or `v3oauth2mtlsclientcredential`. By default the credentials decide.",
+
+		"identity_provider": "The identity provider of a federated authentication plugin, when `cloud` is not set.",
+
+		"protocol": "The federation protocol of a federated authentication plugin, when `cloud` is not set.",
+
+		"token_cache": "Where the token of a browser (`v3websso`) login is kept between runs:\n" +
+			"`keyring` (the default), `file` or `none`.",
+
+		"token_cache_namespace": "Tells apart the browser logins that share a token cache. Defaults to the cloud name.",
 
 		"insecure": "Trust self-signed certificates.",
 
@@ -238,6 +250,42 @@ func Provider() *schema.Provider {
 				Optional:    true,
 				DefaultFunc: schema.EnvDefaultFunc("OS_SYSTEM_SCOPE", false),
 				Description: descriptions["system_scope"],
+			},
+
+			"auth_type": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				DefaultFunc: schema.EnvDefaultFunc("OS_AUTH_TYPE", ""),
+				Description: descriptions["auth_type"],
+			},
+
+			"identity_provider": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				DefaultFunc: schema.EnvDefaultFunc("OS_IDENTITY_PROVIDER", ""),
+				Description: descriptions["identity_provider"],
+			},
+
+			"protocol": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				DefaultFunc: schema.EnvDefaultFunc("OS_PROTOCOL", ""),
+				Description: descriptions["protocol"],
+			},
+
+			"token_cache": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				DefaultFunc:  schema.EnvDefaultFunc("OS_TOKEN_CACHE", tokenCacheKeyring),
+				ValidateFunc: validation.StringInSlice([]string{tokenCacheKeyring, tokenCacheFile, tokenCacheNone}, false),
+				Description:  descriptions["token_cache"],
+			},
+
+			"token_cache_namespace": {
+				Type:        schema.TypeString,
+				Optional:    true,
+				DefaultFunc: schema.EnvDefaultFunc("OS_TOKEN_CACHE_NAMESPACE", ""),
+				Description: descriptions["token_cache_namespace"],
 			},
 
 			"insecure": {
@@ -563,8 +611,9 @@ func configureProvider(ctx context.Context, provider *schema.Provider, d *schema
 		}
 	}
 
-	authOpts := &gophercloud.AuthOptions{
-		Scope: &gophercloud.AuthScope{System: d.Get("system_scope").(bool)},
+	tokenCache, err := newTokenCache(d.Get("token_cache").(string))
+	if err != nil {
+		return nil, diag.FromErr(err)
 	}
 
 	config := Config{
@@ -597,7 +646,12 @@ func configureProvider(ctx context.Context, provider *schema.Provider, d *schema
 			ApplicationCredentialSecret: d.Get("application_credential_secret").(string),
 			DelayedAuth:                 d.Get("delayed_auth").(bool),
 			AllowReauth:                 d.Get("allow_reauth").(bool),
-			AuthOpts:                    authOpts,
+			SystemScope:                 d.Get("system_scope").(bool),
+			AuthType:                    d.Get("auth_type").(string),
+			IdentityProvider:            d.Get("identity_provider").(string),
+			Protocol:                    d.Get("protocol").(string),
+			TokenCache:                  tokenCache,
+			TokenCacheNamespace:         d.Get("token_cache_namespace").(string),
 			MaxRetries:                  d.Get("max_retries").(int),
 			DisableNoCacheHeader:        d.Get("disable_no_cache_header").(bool),
 			TerraformVersion:            terraformVersion,

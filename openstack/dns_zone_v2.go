@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	"github.com/gophercloud/gophercloud/v2"
+	gophercloudauth "github.com/gophercloud/gophercloud/v2/auth"
 	"github.com/gophercloud/gophercloud/v2/openstack/dns/v2/zones"
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/tokens"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
@@ -105,6 +106,12 @@ func getProjectFromToken(ctx context.Context, dnsClient *gophercloud.ServiceClie
 
 	r := dnsClient.GetAuthResult()
 	switch result := r.(type) {
+	case *gophercloudauth.AuthResult:
+		if result.Project == nil {
+			return nil, nil
+		}
+
+		return tokenProject(result.Project), nil
 	case tokens.CreateResult:
 		project, err = result.ExtractProject()
 		if err != nil {
@@ -116,7 +123,7 @@ func getProjectFromToken(ctx context.Context, dnsClient *gophercloud.ServiceClie
 			return nil, err
 		}
 	default:
-		res := tokens.Get(ctx, dnsClient, dnsClient.TokenID)
+		res := tokens.Get(ctx, dnsClient, dnsClient.TokenID, nil)
 
 		project, err = res.ExtractProject()
 		if err != nil {

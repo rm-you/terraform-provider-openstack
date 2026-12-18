@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gophercloud/gophercloud/v2"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/terraform-provider-openstack/terraform-provider-openstack/v3/openstack/internal/pathorcontents"
@@ -481,10 +480,6 @@ func testAccAuthFromEnv(ctx context.Context) (*Config, error) {
 		tenantName = os.Getenv("OS_PROJECT_NAME")
 	}
 
-	authOpts := &gophercloud.AuthOptions{
-		Scope: &gophercloud.AuthScope{System: testGetenvBool("OS_SYSTEM_SCOPE")},
-	}
-
 	config := Config{
 		auth.Config{
 			CACertFile:                  os.Getenv("OS_CACERT"),
@@ -513,7 +508,7 @@ func testAccAuthFromEnv(ctx context.Context) (*Config, error) {
 			ApplicationCredentialSecret: os.Getenv("OS_APPLICATION_CREDENTIAL_SECRET"),
 			DelayedAuth:                 testGetenvBool("OS_DELAYED_AUTH"),
 			AllowReauth:                 testGetenvBool("OS_ALLOW_REAUTH"),
-			AuthOpts:                    authOpts,
+			SystemScope:                 testGetenvBool("OS_SYSTEM_SCOPE"),
 			MutexKV:                     mutexkv.NewMutexKV(),
 		},
 	}

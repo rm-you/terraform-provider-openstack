@@ -56,7 +56,7 @@ func testAccCheckIdentityV3Ec2CredentialDestroy(ctx context.Context) resource.Te
 			return fmt.Errorf("Error creating OpenStack identity client: %w", err)
 		}
 
-		token := tokens.Get(ctx, identityClient, config.OsClient.TokenID)
+		token := tokens.Get(ctx, identityClient, config.OsClient.TokenID, nil)
 		if token.Err != nil {
 			return token.Err
 		}
@@ -99,7 +99,7 @@ func testAccCheckIdentityV3Ec2CredentialExists(ctx context.Context, n string, ec
 			return fmt.Errorf("Error creating OpenStack identity client: %w", err)
 		}
 
-		token := tokens.Get(ctx, identityClient, config.OsClient.TokenID)
+		token := tokens.Get(ctx, identityClient, config.OsClient.TokenID, nil)
 		if token.Err != nil {
 			return token.Err
 		}

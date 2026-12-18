@@ -128,6 +128,32 @@ The following arguments are supported:
 
 * `system_scope` - (Optional) Set to `true` to enable system scoped authorization. If omitted, the `OS_SYSTEM_SCOPE` environment variable is used.
 
+* `auth_type` - (Optional) The authentication plugin to use when `cloud` is
+  not set; a `clouds.yaml` entry names its own with `auth_type`. The federated
+  plugins are `v3websso` (login in a browser), `v3oidcclientcredentials` and
+  `v3oauth2mtlsclientcredential`. By default the credentials decide. If
+  omitted, the `OS_AUTH_TYPE` environment variable is used.
+
+* `identity_provider` - (Optional) The identity provider of a federated
+  authentication plugin, when `cloud` is not set. If omitted, the
+  `OS_IDENTITY_PROVIDER` environment variable is used.
+
+* `protocol` - (Optional) The federation protocol of a federated
+  authentication plugin, when `cloud` is not set. If omitted, the
+  `OS_PROTOCOL` environment variable is used.
+
+* `token_cache` - (Optional) Where the token of a browser (`v3websso`) login
+  is kept, so that later runs do not open the browser again until it expires:
+  `keyring` (the keyring of the operating system, the default), `file` (a file
+  only the user can read, in the user's cache directory, for machines without
+  a keyring) or `none`. If omitted, the `OS_TOKEN_CACHE` environment variable
+  is used.
+
+* `token_cache_namespace` - (Optional) Tells apart the browser logins that
+  share a token cache, for example two accounts at the same identity
+  provider. Defaults to the cloud name. If omitted, the
+  `OS_TOKEN_CACHE_NAMESPACE` environment variable is used.
+
 * `insecure` - (Optional) Trust self-signed SSL certificates. If omitted, the
   `OS_INSECURE` environment variable is used.
 
