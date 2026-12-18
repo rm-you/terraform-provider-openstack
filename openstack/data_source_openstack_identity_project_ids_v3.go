@@ -101,7 +101,7 @@ func dataSourceIdentityProjectIDsV3Read(ctx context.Context, d *schema.ResourceD
 		IsDomain: &isDomain,
 		Name:     d.Get("name").(string),
 		ParentID: d.Get("parent_id").(string),
-		Tags:     strings.Join(expandObjectTags(d), ","),
+		Tags:     expandObjectTags(d),
 	}
 
 	allPages, err := projects.List(identityClient, listOpts).AllPages(ctx)

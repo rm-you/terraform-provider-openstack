@@ -136,14 +136,22 @@ func resourceNetworkingSecGroupRuleV2Create(ctx context.Context, d *schema.Resou
 		Direction:            rules.RuleDirection(direction),
 		EtherType:            rules.RuleEtherType(etherType),
 		Protocol:             rules.RuleProtocol(protocol),
-		PortRangeMin:         d.Get("port_range_min").(int),
-		PortRangeMax:         d.Get("port_range_max").(int),
 		Description:          d.Get("description").(string),
 		SecGroupID:           securityGroupID,
 		RemoteGroupID:        d.Get("remote_group_id").(string),
 		RemoteIPPrefix:       d.Get("remote_ip_prefix").(string),
 		RemoteAddressGroupID: d.Get("remote_address_group_id").(string),
 		ProjectID:            d.Get("tenant_id").(string),
+	}
+
+	// A port of zero is left out of the request, as it was when these
+	// options were plain integers.
+	if v := d.Get("port_range_min").(int); v != 0 {
+		opts.PortRangeMin = &v
+	}
+
+	if v := d.Get("port_range_max").(int); v != 0 {
+		opts.PortRangeMax = &v
 	}
 
 	log.Printf("[DEBUG] openstack_networking_secgroup_rule_v2 create options: %#v", opts)

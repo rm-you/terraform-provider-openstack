@@ -171,7 +171,6 @@ func resourceNetworkingSubnetPoolV2Create(ctx context.Context, d *schema.Resourc
 	createOpts := SubnetPoolCreateOpts{
 		subnetpools.CreateOpts{
 			Name:             d.Get("name").(string),
-			DefaultQuota:     d.Get("default_quota").(int),
 			ProjectID:        d.Get("project_id").(string),
 			Prefixes:         expandToStringSlice(d.Get("prefixes").([]any)),
 			DefaultPrefixLen: d.Get("default_prefixlen").(int),
@@ -183,6 +182,12 @@ func resourceNetworkingSubnetPoolV2Create(ctx context.Context, d *schema.Resourc
 			IsDefault:        d.Get("is_default").(bool),
 		},
 		MapValueSpecs(d),
+	}
+
+	// A quota of zero is left out of the request, as it was when this option
+	// was a plain integer.
+	if v := d.Get("default_quota").(int); v != 0 {
+		createOpts.DefaultQuota = &v
 	}
 
 	log.Printf("[DEBUG] openstack_networking_subnetpool_v2 create options: %#v", createOpts)
@@ -243,7 +248,14 @@ func resourceNetworkingSubnetPoolV2Read(ctx context.Context, d *schema.ResourceD
 	log.Printf("[DEBUG] Retrieved openstack_networking_subnetpool_v2 %s: %#v", d.Id(), s)
 
 	d.Set("name", s.Name)
-	d.Set("default_quota", s.DefaultQuota)
+	// A pool without a quota reads as zero, as it did when the quota was a
+	// plain integer.
+	defaultQuota := 0
+	if s.DefaultQuota != nil {
+		defaultQuota = *s.DefaultQuota
+	}
+
+	d.Set("default_quota", defaultQuota)
 	d.Set("project_id", s.ProjectID)
 	d.Set("default_prefixlen", s.DefaultPrefixLen)
 	d.Set("min_prefixlen", s.MinPrefixLen)

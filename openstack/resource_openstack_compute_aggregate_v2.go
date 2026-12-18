@@ -147,12 +147,15 @@ func resourceComputeAggregateV2Update(ctx context.Context, d *schema.ResourceDat
 	}
 
 	var updateOpts aggregates.UpdateOpts
+
 	if d.HasChange("name") {
-		updateOpts.Name = d.Get("name").(string)
+		name := d.Get("name").(string)
+		updateOpts.Name = &name
 	}
 
 	if d.HasChange("zone") {
-		updateOpts.AvailabilityZone = d.Get("zone").(string)
+		zone := d.Get("zone").(string)
+		updateOpts.AvailabilityZone = &zone
 	}
 
 	if updateOpts != (aggregates.UpdateOpts{}) {

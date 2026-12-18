@@ -95,7 +95,8 @@ func resourceSharedFilesystemShareTypeV2ExtraSpecs(d *schema.ResourceData) (shar
 	// There is an open issue in gophercloud v2 where creating a share type will fail if
 	// driver_handles_share_servers is false. Work around this by setting it to true, then
 	// updating it to the desired value with SetExtraSpecs.
-	opts.DriverHandlesShareServers = true
+	workaround := true
+	opts.DriverHandlesShareServers = &workaround
 
 	if ss, ok := raw["snapshot_support"]; ok {
 		ssBool, err := strconv.ParseBool(fmt.Sprintf("%v", ss))

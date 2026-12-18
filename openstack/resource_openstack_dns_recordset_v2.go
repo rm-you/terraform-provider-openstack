@@ -304,7 +304,7 @@ func resourceDNSRecordSetV2Delete(ctx context.Context, d *schema.ResourceData, m
 		return diag.FromErr(err)
 	}
 
-	err = recordsets.Delete(ctx, dnsClient, zoneID, recordsetID).ExtractErr()
+	err = recordsets.Delete(ctx, dnsClient, zoneID, recordsetID, nil).ExtractErr()
 	if err != nil {
 		return diag.FromErr(CheckDeleted(d, err, "Error deleting openstack_dns_recordset_v2"))
 	}

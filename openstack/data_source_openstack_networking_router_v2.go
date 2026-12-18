@@ -3,7 +3,6 @@ package openstack
 import (
 	"context"
 	"log"
-	"strings"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/routers"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -158,7 +157,7 @@ func dataSourceNetworkingRouterV2Read(ctx context.Context, d *schema.ResourceDat
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
-		listOpts.Tags = strings.Join(tags, ",")
+		listOpts.Tags = tags
 	}
 
 	pages, err := routers.List(networkingClient, listOpts).AllPages(ctx)

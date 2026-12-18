@@ -3,7 +3,6 @@ package openstack
 import (
 	"context"
 	"log"
-	"strings"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/groups"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -80,7 +79,7 @@ func dataSourceNetworkingSecGroupV2Read(ctx context.Context, d *schema.ResourceD
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
-		listOpts.Tags = strings.Join(tags, ",")
+		listOpts.Tags = tags
 	}
 
 	pages, err := groups.List(networkingClient, listOpts).AllPages(ctx)

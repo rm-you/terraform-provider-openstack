@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/subnetpools"
@@ -206,7 +205,7 @@ func dataSourceNetworkingSubnetPoolV2Read(ctx context.Context, d *schema.Resourc
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
-		listOpts.Tags = strings.Join(tags, ",")
+		listOpts.Tags = tags
 	}
 
 	pages, err := subnetpools.List(networkingClient, listOpts).AllPages(ctx)
@@ -235,7 +234,14 @@ func dataSourceNetworkingSubnetPoolV2Read(ctx context.Context, d *schema.Resourc
 	d.SetId(subnetPool.ID)
 
 	d.Set("name", subnetPool.Name)
-	d.Set("default_quota", subnetPool.DefaultQuota)
+	// A pool without a quota reads as zero, as it did when the quota was a
+	// plain integer.
+	defaultQuota := 0
+	if subnetPool.DefaultQuota != nil {
+		defaultQuota = *subnetPool.DefaultQuota
+	}
+
+	d.Set("default_quota", defaultQuota)
 	d.Set("project_id", subnetPool.ProjectID)
 	d.Set("default_prefixlen", subnetPool.DefaultPrefixLen)
 	d.Set("min_prefixlen", subnetPool.MinPrefixLen)

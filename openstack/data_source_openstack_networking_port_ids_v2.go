@@ -200,7 +200,7 @@ func dataSourceNetworkingPortIDsV2Read(ctx context.Context, d *schema.ResourceDa
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
-		listOpts.Tags = strings.Join(tags, ",")
+		listOpts.Tags = tags
 	}
 
 	listOptsBuilder = listOpts

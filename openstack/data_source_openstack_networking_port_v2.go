@@ -3,7 +3,6 @@ package openstack
 import (
 	"context"
 	"log"
-	"strings"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/dns"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/ports"
@@ -257,7 +256,7 @@ func dataSourceNetworkingPortV2Read(ctx context.Context, d *schema.ResourceData,
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
-		listOpts.Tags = strings.Join(tags, ",")
+		listOpts.Tags = tags
 	}
 
 	listOptsBuilder = listOpts

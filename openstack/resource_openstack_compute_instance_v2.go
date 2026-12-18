@@ -16,7 +16,6 @@ import (
 	"github.com/gophercloud/gophercloud/v2"
 	"github.com/gophercloud/gophercloud/v2/openstack/blockstorage/v3/volumes"
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/flavors"
-	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/keypairs"
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/secgroups"
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/servers"
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/tags"
@@ -563,13 +562,11 @@ func resourceComputeInstanceV2Create(ctx context.Context, d *schema.ResourceData
 		createOpts.BlockDevice = blockDevices
 	}
 
-	var createOptsBuilder servers.CreateOptsBuilder = createOpts
 	if keyName, ok := d.Get("key_pair").(string); ok && keyName != "" {
-		createOptsBuilder = &keypairs.CreateOptsExt{
-			CreateOptsBuilder: createOptsBuilder,
-			KeyName:           keyName,
-		}
+		createOpts.KeyName = keyName
 	}
+
+	var createOptsBuilder servers.CreateOptsBuilder = createOpts
 
 	var schedulerHints servers.SchedulerHintOpts
 
@@ -793,8 +790,10 @@ func resourceComputeInstanceV2Update(ctx context.Context, d *schema.ResourceData
 	}
 
 	var updateOpts servers.UpdateOpts
+
 	if d.HasChange("name") {
-		updateOpts.Name = d.Get("name").(string)
+		name := d.Get("name").(string)
+		updateOpts.Name = &name
 	}
 
 	if updateOpts != (servers.UpdateOpts{}) {

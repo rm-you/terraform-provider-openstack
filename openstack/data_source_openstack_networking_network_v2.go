@@ -5,7 +5,6 @@ import (
 	"log"
 	"net/http"
 	"strconv"
-	"strings"
 
 	"github.com/gophercloud/gophercloud/v2"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/external"
@@ -189,7 +188,7 @@ func dataSourceNetworkingNetworkV2Read(ctx context.Context, d *schema.ResourceDa
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
-		listOpts = networks.ListOpts{Tags: strings.Join(tags, ",")}
+		listOpts = networks.ListOpts{Tags: tags}
 	}
 
 	pages, err := networks.List(networkingClient, listOpts).AllPages(ctx)
