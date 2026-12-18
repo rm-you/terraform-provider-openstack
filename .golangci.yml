@@ -176,6 +176,8 @@ linters:
             - github.com/mitchellh/go-homedir
             - github.com/hashicorp/terraform-plugin-sdk/v2
             - github.com/hashicorp/terraform-plugin-testing
+            - github.com/hashicorp/terraform-plugin-go
+            - github.com/hashicorp/go-cty
             - github.com/google/go-cmp/cmp
             - github.com/stretchr/testify
 formatters:
